@@ -38,7 +38,7 @@ class ShootBlueGoal : OpMode() {
                    shootPose,
                     Math.PI)
                 .build(),
-            //shooter.adjustPower(-.03),
+            shooter.adjustPower(-0.025),
             ramp.collect(),
             drive.actionBuilder(drive.localizer.pose)
                 .waitSeconds(1.0)

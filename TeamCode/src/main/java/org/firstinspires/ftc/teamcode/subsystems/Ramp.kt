@@ -17,7 +17,7 @@ class Ramp(hardwareMap: HardwareMap) {
     enum class RampState(val position: Int) {
         Index(445), // was 450 pre 1/19
         Shoot(470), // was 360 pre 1/14
-        Collect(1070), // was 1060 pre 1/19
+        Collect(553), // was 1070 pre 2/28
         Partner (0), //
         Manual(-1)
     }

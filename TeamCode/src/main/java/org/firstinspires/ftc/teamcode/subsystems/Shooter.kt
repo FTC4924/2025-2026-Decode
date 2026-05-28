@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.subsystems
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.acmerobotics.roadrunner.Action
 import com.qualcomm.robotcore.hardware.CRServo
-import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.hardware.HardwareMap
 
 
@@ -24,20 +23,20 @@ class Shooter(hardwareMap: HardwareMap) {
 
     var shooterState = ShooterState.Stopped
 
-    enum class BeltState(val power: Double) {
-        Feeding(0.40), //was 80 1/25
+    enum class FeederState(val power: Double) {
+        Feeding(0.10), //was 0.40 pre 5/28
         Stopped(0.0),
     }
 
-    var beltState = BeltState.Stopped
+    var feederState = FeederState.Stopped
 
     val shooter = hardwareMap.get(CRServo::class.java, "shooter")
-    val belt = hardwareMap.get(CRServo::class.java, "belt")
+    val feeder = hardwareMap.get(CRServo::class.java, "feeder")
 
     init {
-        shooter.direction = DcMotorSimple.Direction.REVERSE
+        //shooter.direction = DcMotorSimple.Direction.REVERSE
         shooter.power = ShooterState.Stopped.power
-        belt.power = BeltState.Stopped.power
+        feeder.power = FeederState.Stopped.power
     }
 
 
@@ -58,18 +57,18 @@ class Shooter(hardwareMap: HardwareMap) {
         override fun run(packet: TelemetryPacket): Boolean {
             powerAdjustment += powerChange
             shooter.power = shooterState.power + powerAdjustment
-            belt.power = shooterState.power + powerAdjustment
+            feeder.power = shooterState.power + powerAdjustment
             return false
         }
 
     }
 
-    inner class SetBeltState(private val state: BeltState) : Action {
+    inner class SetFeederState(private val state: FeederState) : Action {
 
         @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")
         override fun run(packet: TelemetryPacket): Boolean {
-            beltState = state
-            belt.power = beltState.power
+            feederState = state
+            feeder.power = feederState.power
             return false
         }
     }
@@ -79,6 +78,6 @@ class Shooter(hardwareMap: HardwareMap) {
     fun idle(): Action = SetShooterState (ShooterState.Idle)
     fun adjustPower(powerChange: Double): Action = AdjustShooterPower(powerChange)
 
-    fun feed(): Action = SetBeltState(BeltState.Feeding)
-    fun stopFeeding(): Action = SetBeltState(BeltState.Stopped)
+    fun feed(): Action = SetFeederState(FeederState.Feeding)
+    fun stopFeeding(): Action = SetFeederState(FeederState.Stopped)
 }

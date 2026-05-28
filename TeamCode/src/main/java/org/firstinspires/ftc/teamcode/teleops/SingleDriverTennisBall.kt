@@ -6,15 +6,11 @@ import com.acmerobotics.roadrunner.Pose2d
 import com.acmerobotics.roadrunner.PoseVelocity2d
 import com.acmerobotics.roadrunner.Rotation2d
 import com.acmerobotics.roadrunner.Vector2d
-import com.qualcomm.hardware.limelightvision.LLResult
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import org.firstinspires.ftc.teamcode.LocationShare
 import org.firstinspires.ftc.teamcode.roadrunner.Drawing
 import org.firstinspires.ftc.teamcode.roadrunner.IHDrive
-import org.firstinspires.ftc.teamcode.subsystems.Collection
-import org.firstinspires.ftc.teamcode.subsystems.Collection.CollectionState
-import org.firstinspires.ftc.teamcode.subsystems.Ramp
 import org.firstinspires.ftc.teamcode.subsystems.Shooter
 
 import kotlin.math.PI
@@ -26,14 +22,12 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 @TeleOp
-class BlueCompetitionTeleop : OpMode() {
+class SingleDriverTennisBall : OpMode() {
     private lateinit var drive: IHDrive
     private lateinit var g1: PandaGamepad
     private lateinit var g2: PandaGamepad
 
     private lateinit var shooter: Shooter
-    private lateinit var collection: Collection
-    private lateinit var ramp: Ramp
 
 
     private var headingOffset: Double = 0.0
@@ -54,8 +48,6 @@ class BlueCompetitionTeleop : OpMode() {
         g1 = PandaGamepad(gamepad1)
         g2 = PandaGamepad(gamepad2)
         shooter = Shooter(hardwareMap)
-        ramp = Ramp(hardwareMap)
-        collection = Collection(hardwareMap)
         drive.localizer.pose = LocationShare.robotLocation
     }
 
@@ -103,7 +95,6 @@ class BlueCompetitionTeleop : OpMode() {
         telemetry.addData("y", robotPose.position.y)
         telemetry.addData("heading (deg)", Math.toDegrees(robotPose.heading.toDouble()))
 
-        telemetry.addData("ramp position", ramp.getPosition())
         packet.field().setRotation(Math.PI / 2)
         packet.fieldOverlay().setRotation(-Math.PI / 2)
         packet.fieldOverlay().setStroke("#3F51B5")
@@ -197,7 +188,7 @@ class BlueCompetitionTeleop : OpMode() {
             } else if (g1.y.isHeld()) {
                 drive.setDrivePowers(
                     PoseVelocity2d(
-                        heading.inverse().times(input),    //Coach Ethan added slow 1/19
+                        heading.inverse().times(input),    //Lydia added faster 2/26
                         ((gamepad1.left_trigger - gamepad1.right_trigger) * 2).toDouble()
                     )
                 )
@@ -216,57 +207,16 @@ class BlueCompetitionTeleop : OpMode() {
 
         }
 
-
         /* driver 2 */
 
-        if (g2.a.justPressed()) runningActions.add(shooter.shoot())
-        else if (g2.a.justReleased()) runningActions.add(shooter.idle())
+        if (g1.a.justPressed()) runningActions.add(shooter.shoot())
+        else if (g1.a.justReleased()) runningActions.add(shooter.idle())
 
-        if (g2.rightBumper.justPressed()) runningActions.add(shooter.feed())
-        else if (g2.rightBumper.justReleased()) runningActions.add(shooter.stopFeeding())
+        if (g1.rightBumper.justPressed()) runningActions.add(shooter.feed())
+        else if (g1.rightBumper.justReleased()) runningActions.add(shooter.stopFeeding())
 
-        if (g2.dpadUp.justPressed()) runningActions.add(ramp.collect())
+        if (g1.rightStickX.isActive()) shooter.feeder.power = g1.rightStickX.component
 
-        if (g2.dpadRight.justPressed()) {
-            runningActions.add(ramp.shoot())
-        }
-
-        if (g2.dpadLeft.justPressed()) {
-            runningActions.add(ramp.index())
-        } else if (g2.dpadLeft.justReleased()) {
-            runningActions.add(ramp.shoot())
-        }
-
-        if (g2.dpadDown.justPressed()) runningActions.add(ramp.toZero())
-        if (g2.leftBumper.justPressed()) runningActions.add(ramp.homeRamp())
-
-        if (g2.leftStickY.isActive()) runningActions.add(ramp.manual(g2.leftStickY.component * deltaTime))
-
-        if (g2.rightStickX.isActive()) shooter.belt.power = g2.rightStickX.component
-
-        if (g2.x.justPressed()) {
-            if (collection.collectionState == CollectionState.Stopped) runningActions.add(collection.collectIn())
-            else if (collection.collectionState == CollectionState.Backward) runningActions.add(collection.collectIn())
-            else runningActions.add(collection.stop())
-        }
-        if (g2.y.justPressed()) {
-            if (collection.collectionState == CollectionState.Stopped) runningActions.add(collection.spitOut())
-            else if (collection.collectionState == CollectionState.Forward) runningActions.add(collection.spitOut())
-            else runningActions.add(collection.stop())
-        }
-
-
-        if (g2.rightTrigger.justActive()) runningActions.add(shooter.adjustPower(shootUpInc))
-        else if (g2.rightTrigger.justInactive()) runningActions.add(shooter.adjustPower(-shootUpInc))
-
-        if (rightTriggerMax.justActive()) runningActions.add(shooter.adjustPower(shootUpInc))
-        else if (rightTriggerMax.justInactive()) runningActions.add(shooter.adjustPower(-shootUpInc))
-
-        if (g2.leftTrigger.justActive()) runningActions.add(shooter.adjustPower(-shootDownInc))
-        else if (g2.leftTrigger.justInactive()) runningActions.add(shooter.adjustPower(shootDownInc))
-
-        if (leftTriggerMax.justActive()) runningActions.add(shooter.adjustPower(-shootDownInc))
-        else if (leftTriggerMax.justInactive()) runningActions.add(shooter.adjustPower(shootDownInc))
     }
 
 }

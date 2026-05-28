@@ -44,6 +44,7 @@ class ShootRedGoal : OpMode() {
                 .waitSeconds(1.0)
                 .build(),
             shooter.shoot(),
+            shooter.adjustPower(-0.025),
             drive.actionBuilder(drive.localizer.pose)
                 .waitSeconds(3.0)
                 .build(),

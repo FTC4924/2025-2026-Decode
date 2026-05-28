@@ -203,7 +203,7 @@ class RedCompetitionTeleop : OpMode() {
             } else if (g1.y.isHeld()) {
                 drive.setDrivePowers(
                     PoseVelocity2d(
-                        heading.inverse().times(input),    //Coach Ethan added slow 1/19
+                        heading.inverse().times(input),    //Lydia Added faster on 2/26c
                         ((gamepad1.left_trigger - gamepad1.right_trigger) * 2).toDouble()
                     )
                 )
@@ -249,7 +249,7 @@ class RedCompetitionTeleop : OpMode() {
 
         if (g2.leftStickY.isActive()) runningActions.add(ramp.manual(g2.leftStickY.component * deltaTime))
 
-        if (g2.rightStickX.isActive()) shooter.belt.power = g2.rightStickX.component
+        if (g2.rightStickX.isActive()) shooter.feeder.power = g2.rightStickX.component
 
         if (g2.x.justPressed()) {
             if (collection.collectionState == CollectionState.Stopped) runningActions.add(collection.collectIn())
